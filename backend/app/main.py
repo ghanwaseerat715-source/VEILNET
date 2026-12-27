@@ -23,6 +23,8 @@ from app.pcap_reader import (
     analyze_capture,
 )
 from app import storage
+from app.auth import require_login, router as auth_router
+from app.history import router as history_router
 from app.live import router as live_router
 from app.report_pdf import router as pdf_router
 
@@ -45,13 +47,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.middleware("http")(require_login)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://127.0.0.1:5173",
         "http://localhost:5173",
     ],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )
@@ -59,6 +62,8 @@ app.add_middleware(
 
 app.include_router(live_router)
 app.include_router(pdf_router)
+app.include_router(auth_router)
+app.include_router(history_router)
 
 
 @app.get("/api/v1/health")

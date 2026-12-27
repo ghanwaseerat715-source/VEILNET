@@ -10,6 +10,7 @@ import {
 } from "./api";
 import LivePanel from "./LivePanel";
 import Charts from "./Charts";
+import History from "./History";
 
 function formatBytes(value: number): string {
   if (value < 1024) return `${value} B`;
@@ -245,6 +246,8 @@ export default function App() {
               ))}
             </ul>
           </section>
+
+          <History currentId={capture.id} />
 
           <Charts flows={flows} />
 
