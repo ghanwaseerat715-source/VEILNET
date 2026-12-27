@@ -24,6 +24,7 @@ from app.pcap_reader import (
 )
 from app import storage
 from app.live import router as live_router
+from app.report_pdf import router as pdf_router
 
 
 @asynccontextmanager
@@ -57,6 +58,7 @@ app.add_middleware(
 
 
 app.include_router(live_router)
+app.include_router(pdf_router)
 
 
 @app.get("/api/v1/health")

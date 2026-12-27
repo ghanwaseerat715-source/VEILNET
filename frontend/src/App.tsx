@@ -9,6 +9,7 @@ import {
   type UploadResponse,
 } from "./api";
 import LivePanel from "./LivePanel";
+import Charts from "./Charts";
 
 function formatBytes(value: number): string {
   if (value < 1024) return `${value} B`;
@@ -229,6 +230,7 @@ export default function App() {
             <div className="report-links">
               <a href={reportUrl(capture.id, "json")}>JSON report</a>
               <a href={reportUrl(capture.id, "csv")}>CSV report</a>
+              <a href={reportUrl(capture.id, "json").replace(/report\?.*/, "report.pdf")}>PDF report</a>
             </div>
           </section>
 
@@ -243,6 +245,8 @@ export default function App() {
               ))}
             </ul>
           </section>
+
+          <Charts flows={flows} />
 
           <section className="content-grid">
             <article className="panel">

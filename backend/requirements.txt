@@ -6,3 +6,4 @@ scikit-learn==1.10.0
 cryptography>=44,<50
 pytest==9.2.0
 httpx==0.29.0
+reportlab==5.2.0
