@@ -86,6 +86,7 @@ export interface CaptureSummary {
   tls_metadata_observed_flows: number;
   tls_port_candidate_flows: number;
   risk_distribution: Record<string, number>;
+  alerts?: Array<{ type: string; source: string; target: string; reason: string }>;
   top_findings: Array<{
     flow_id: string;
     risk: RiskResult;

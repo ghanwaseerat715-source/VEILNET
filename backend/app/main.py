@@ -269,6 +269,9 @@ def _redact_flow(flow: dict) -> dict:
     result["dst_ip"] = "REDACTED"
 
     # Certificate identities can also reveal information about endpoints.
+    if result.get("dns_queries"):
+        result["dns_queries"] = ["REDACTED"]
+
     tls = result.get("tls", {})
 
     for certificate in tls.get("certificate_metadata", []):
@@ -297,6 +300,8 @@ def get_report(
 
     if redact:
         flows = [_redact_flow(flow) for flow in flows]
+        for alert in capture["summary"].get("alerts", []):
+            alert["source"] = alert["target"] = "REDACTED"
 
     if format == "json":
         return JSONResponse(

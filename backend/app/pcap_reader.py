@@ -30,6 +30,7 @@ except Exception:
     x509 = None
     hashes = None
 
+from app.detections import detect
 from app.config import MAX_FLOWS, MAX_PACKETS, MAX_UPLOAD_BYTES
 
 
@@ -394,6 +395,7 @@ def _new_flow(flow_id, version, transport, source_ip, source_port, destination_i
         "reverse_captured_bytes": 0,
         "application_hints": set(),
         "tls": empty_tls_metadata(),
+        "dns_queries": [],
         "_size_sum": 0.0,
         "_size_sum_sq": 0.0,
         "_minimum_size": None,
@@ -775,6 +777,12 @@ def analyze_capture(path: Path) -> dict:
 
             flow["_previous_timestamp"] = timestamp
 
+            if packet.haslayer(DNS) and packet[DNS].qd:
+                question = packet[DNS].qd[0]
+                name = question.qname.decode("utf-8", "replace").lower().rstrip(".")
+                if len(flow["dns_queries"]) < 50:
+                    _add_unique(flow["dns_queries"], name)
+
             tls_metadata = extract_tls_metadata(packet)
             _merge_tls(flow["tls"], tls_metadata)
             flow["application_hints"].update(
@@ -887,6 +895,7 @@ def analyze_capture(path: Path) -> dict:
     )
 
     summary = {
+        "alerts": detect(flows),
         "capture_format": capture_format,
         "packet_count": packets_read,
         "flow_count": len(flows),

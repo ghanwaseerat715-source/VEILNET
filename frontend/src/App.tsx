@@ -66,13 +66,19 @@ export default function App() {
   const [timeline, setTimeline] = useState<TimelinePoint[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState("");
 
   const visibleFlows = useMemo(
     () =>
-      [...flows]
+      flows
+        .filter((f) =>
+          `${f.src_ip}:${f.src_port} ${f.dst_ip}:${f.dst_port} ${f.transport} ${f.risk.category}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+        )
         .sort((left, right) => right.risk.score - left.risk.score)
         .slice(0, 100),
-    [flows],
+    [flows, query],
   );
 
   async function analyzeSelectedFile() {
@@ -223,6 +229,18 @@ export default function App() {
             </div>
           </section>
 
+          <section className="panel">
+            <h2>Security alerts</h2>
+            {!summary.alerts?.length && <p className="muted">No alerts.</p>}
+            <ul>
+              {summary.alerts?.map((alert, index) => (
+                <li key={index}>
+                  <strong>{alert.type}</strong>: {alert.source} to {alert.target}. {alert.reason}
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section className="content-grid">
             <article className="panel">
               <h2>Protocol distribution</h2>
@@ -313,6 +331,13 @@ export default function App() {
                 Total stored: {flows.length}
               </span>
             </div>
+
+            <input
+              type="search"
+              placeholder="Search IP, port, TCP/UDP or risk"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
 
             {flows.length === 0 ? (
               <p>No flows were extracted.</p>
