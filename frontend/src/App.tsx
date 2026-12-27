@@ -8,6 +8,7 @@ import {
   type TimelinePoint,
   type UploadResponse,
 } from "./api";
+import LivePanel from "./LivePanel";
 
 function formatBytes(value: number): string {
   if (value < 1024) return `${value} B`;
@@ -174,6 +175,8 @@ export default function App() {
 
         {error && <div className="error-banner">{error}</div>}
       </section>
+
+      <LivePanel />
 
       {!capture && (
         <section className="panel empty-state">

@@ -23,6 +23,7 @@ from app.pcap_reader import (
     analyze_capture,
 )
 from app import storage
+from app.live import router as live_router
 
 
 @asynccontextmanager
@@ -53,6 +54,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )
+
+
+app.include_router(live_router)
 
 
 @app.get("/api/v1/health")
